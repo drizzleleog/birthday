@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Happy Birthday 💗</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Arial Rounded MT Bold', 'Comic Sans MS', cursive;
+  background: linear-gradient(135deg, #ffd1e8, #ffc0cb);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5a2a3a;
+}
+
+/* 🌸 floating flowers */
+.flower {
+  position: absolute;
+  font-size: 24px;
+  opacity: 0.7;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(100vh); }
+  to { transform: translateY(-120px); }
+}
+
+/* Screen styles */
+.screen {
+  display: none;
+  text-align: center;
+  width: 90%;
+  max-width: 600px;
+  position: relative;
+}
+
+.screen.active { display: block; }
+
+h1 { font-size: 2.5em; margin-bottom: 20px; }
+
+button {
+  background: #ff7eb3;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  color: white;
+  margin: 4px;
+}
+
+button:hover { transform: scale(1.05); }
+
+.options button {
+  display: block;
+  margin: 8px auto;
+  width: 80%;
+}
+
+.hearts {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 40px;
+  position: relative;
+  height: 200px;
+}
+
+.heart {
+  font-size: 50px;
+  cursor: pointer;
+  position: absolute;
+  transition: left 0.3s, top 0.3s;
+}
+
+.taunt {
+  position: absolute;
+  bottom: 400px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1em;
+  display: none;
+}
+
+/* ===== PUZZLE FIX ===== */
+#puzzleWordWrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+#puzzleWord {
+  font-size: 2em;
+  letter-spacing: 6px;
+  white-space: nowrap;
+  text-align: center;
+  font-family: monospace;
+}
+
+#keyboard { margin-top: 28px; }
+
+/* ===== SVG HEART ===== */
+#heartContainer {
+  margin: 0 auto 20px auto;
+  width: 150px;
+  height: 170px;
+}
+
+#leftHalf, #rightHalf { transition: transform 0.6s ease, opacity 0.6s ease; }
+#crackPath { transition: stroke-dashoffset 0.5s ease; }
+
+.splitLeft { transform: translateX(-15px) rotate(-5deg); }
+.splitRight { transform: translateX(15px) rotate(5deg); }
+
+.fullBreakLeft { transform: translateX(-70px) rotate(-20deg); opacity: 0; }
+.fullBreakRight { transform: translateX(70px) rotate(20deg); opacity: 0; }
+
+.rebuildAnim { animation: rebuildHeart 0.8s forwards; }
+
+@keyframes rebuildHeart {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 🌸 FINAL SCREEN */
+#finalText { font-size: 1.4em; line-height: 1.6; white-space: pre-line; }
+</style>
+</head>
+
+<body>
+
+<!-- 🌸 flowers -->
+<span class="flower" style="left:10%; animation-duration:18s;">🌸</span>
+<span class="flower" style="left:30%; animation-duration:22s;">🌷</span>
+<span class="flower" style="left:50%; animation-duration:20s;">🌼</span>
+<span class="flower" style="left:70%; animation-duration:24s;">🌸</span>
+<span class="flower" style="left:85%; animation-duration:26s;">🌷</span>
+
+<div style="position: fixed; bottom: 20px; right: 20px; background: rgba(255,255,255,0.7); padding: 10px; border-radius: 12px;">
+  <label for="volumeSlider">🎵 Volume:</label>
+  <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.3">
+</div>
+
+<!-- START-OF-PAGE SONG -->
+<audio id="startSong" preload="auto">
+  <source src="we-fell-in-love-in-october.mp3" type="audio/mpeg">
+</audio>
+
+<!-- 🎵 AUDIO -->
+<audio id="endSong" preload="auto">
+  <source src="gary-come-home.mp3.mp3" type="audio/mpeg">
+</audio>
+
+<!-- SCREEN 1 -->
+<div class="screen active" id="screen1">
+  <h1>🎉 HAPPY BIRTHDAYYYYY 🎉</h1>
+  <p>🌸🌷🌺</p>
+  <button onclick="startBirthday()">Continue 💗</button>
+</div>
+
+<!-- SCREEN 2 -->
+<div class="screen" id="screen2">
+  <h1>Just making sure it’s really you 🤍</h1>
+  <p>What’s my middle name?</p>
+  <div class="options">
+    <button onclick="correct()">Gabriel</button>
+    <button onclick="wrong()">Gabrial</button>
+    <button onclick="wrong()">Lucas</button>
+    <button onclick="wrong()">Michael</button>
+  </div>
+</div>
+
+<!-- SCREEN 3 -->
+<div class="screen" id="screen3">
+  <p>What month did we meet?</p>
+  <div class="options">
+    <button onclick="wrong()">August</button>
+    <button onclick="correct()">September</button>
+    <button onclick="wrong()">October</button>
+    <button onclick="wrong()">July</button>
+  </div>
+</div>
+
+<!-- SCREEN 4 -->
+<div class="screen" id="screen4">
+  <p>What was our breakup song?</p>
+  <div class="options">
+    <button onclick="wrong()">We fell in love in october</button>
+    <button onclick="wrong()">Crush</button>
+    <button onclick="correct()">Gary come home</button>
+    <button onclick="wrong()">My love mine all mine</button>
+  </div>
+</div>
+
+<!-- SCREEN 5 -->
+<div class="screen" id="screen5">
+  <h1>💗💗💗</h1>
+  <p>okay okay… now click a heart</p>
+  <div class="hearts">
+    <div class="heart" data-heart="1">💖</div>
+    <div class="heart" data-heart="2">💖</div>
+    <div class="heart" data-heart="3">💖</div>
+  </div>
+  <div class="taunt" id="taunt">
+    you’re really letting hearts rage bait you right now??? sighhh that’s so unfortunate
+  </div>
+</div>
+
+<!-- HEART TEXT -->
+<div class="screen" id="heartText">
+  <p id="heartContent"></p>
+  <button id="heartBackButton" onclick="backToHearts()">Back 💗</button>
+</div>
+
+<!-- SCREEN 6 -->
+<div class="screen" id="screen6">
+  <h1>💞</h1>
+  <p>
+    happy birthday my sweet girl &lt;3 <br><br>
+    i hope this made you smile even a little bit. <br>
+    have a wonderful day 🤍
+  </p>
+  <p id="sikeText" style="display:none; margin-top:20px; font-weight:bold;">
+    sikeee you really thought that was the end??? silly goose!!!!! 💔
+  </p>
+</div>
+<!-- PUZZLE SCREEN -->
+<div class="screen" id="screen7">
+  <h1 id="puzzleTitle">FIRST PUZZLE 😈</h1>
+  <p id="puzzleSubtitle">guess the phrase...</p>
+
+  <div id="heartContainer">
+    <svg viewBox="0 0 200 180" width="140">
+      <path id="leftHalf"
+        d="M100 160 L30 90 A40 40 0 1 1 100 60 Z"
+        fill="#ff4d88"/>
+      <path id="rightHalf"
+        d="M100 160 L170 90 A40 40 0 1 0 100 60 Z"
+        fill="#ff4d88"/>
+      <path id="crackPath"
+        d="M100 60 L95 80 L105 95 L90 115 L110 130 L100 160"
+        stroke="white"
+        stroke-width="4"
+        fill="none"
+        stroke-dasharray="200"
+        stroke-dashoffset="200"/>
+    </svg>
+  </div>
+
+  <div id="puzzleWordWrapper">
+    <div id="puzzleWord"></div>
+  </div>
+
+  <div id="keyboard"></div>
+  <p>Wrong guesses: <span id="wrongCount">0</span>/6</p>
+  <p id="puzzleMessage"></p>
+</div>
+
+<!-- FINAL END SCREEN -->
+<div class="screen" id="screen9">
+  <p id="finalText">
+no puzzles left.
+no games.
+
+just me, missing you,
+and saving a place for you.
+
+💗
+  </p>
+</div>
+
+<script>
+/* ===== SCREEN FLOW ===== */
+let currentScreen = 1;
+let chaos = true;
+let heartsClicked = [false, false, false];
+
+const volumeSlider = document.getElementById("volumeSlider");
+const startSong = document.getElementById("startSong");
+const endSong = document.getElementById("endSong");
+
+volumeSlider.addEventListener("input", (e) => {
+  const vol = e.target.value;
+  startSong.volume = vol;
+  endSong.volume = vol;
+});
+
+
+const heartTexts = {
+  1: "I don’t think you realize just how strong you are. Even when life feels heavy, even when things hurt or feel unfair, you keep going. You carry more than most people could ever imagine, and you do it with a grace that leaves me in awe. The way you face every challenge, even the small ones, shows how resilient and incredible you truly are. You feel things so deeply, which sometimes feels like a burden, but it’s really one of the most beautiful parts of you. You care, you fight, you love with everything you have. And that courage inspires me every single day. I admire you more than I ever tell you, more than words could ever express. Just being able to witness your strength makes me feel so lucky. And I'm so incredibly lucky to know you, Bella. You are my world, my life, my everything, and I love you with all of my heart. Please never stop being yourself because you are perfect.",
+  2: "Being with you feels like coming home in a way I can’t explain. When I’m around you, everything feels lighter and calmer. Time disappears, and the world feels softer, quieter, and safer. I smile without even thinking about it, I laugh without even meaning to, and I just want to stay in those moments forever. I want to be with you forever. You make life feel more alive and more real just by existing in it with me. Every little thing like the way you look at me, the way you laugh, the way you move, even the way you sigh as silly as that sounds, makes me feel something I can’t put into words. Being with you reminds me that love can be simple and profound all at once, and that the best part of life is being with someone who sees you fully, even your messiest, heaviest, deepest parts. And that's what you do for me.. I'm so thankful for you and I wouldn't know what to do without you.",
+  3: "I love you in the small moments.. The ones nobody notices but me. The way you tuck your hair behind your ear, the way you pause and think, the way your eyes light up when something makes you happy. I love you in the quiet moments when there’s no big gesture or grand declaration, just us existing side by side. You are enough exactly as you are. No changing, no fixing. I’ve never felt a love so constant, so patient, so deeply intertwined with who I am. Every laugh, every glance, every soft word is a memory I hold close. You’ve made me see that love isn’t always perfect or amazing, but sometimes it’s gentle, consistent, and unwavering. And that’s the kind of love I’ll always want with you. I want everything with you, Bella. I want a future with you, I want to love you to the fullest, I want to wake up next to you and kiss you, I want to comfort you when you're feeling down, I want to take care of you and see that gorgeous, bright, big smile on your face when I do something that makes you happy. I love making you happy because you get the biggest smile and you get so excited and it's so cute. I love you, Princess."
+};
+function startBirthday() {
+  // Start the page flow
+  nextScreen(2);
+
+  // Play the start song (bypass autoplay restrictions)
+  const startSong = document.getElementById("startSong");
+  startSong.volume = 0.3; // default starting volume
+  startSong.play().catch(e => console.log("Autoplay blocked:", e));
+}
+
+function nextScreen(num) {
+  document.getElementById(`screen${currentScreen}`).classList.remove("active");
+  currentScreen = num;
+  document.getElementById(`screen${currentScreen}`).classList.add("active");
+
+  if (num === 5) startHeartChaos();
+  if (num === 6) {
+    setTimeout(() => {
+      document.getElementById("sikeText").style.display = "block";
+    }, 3000);
+    setTimeout(() => nextScreen(7), 7000);
+  }
+  if (num === 7) startPuzzle(1);
+}
+
+function correct() { nextScreen(currentScreen + 1); }
+function wrong() { alert("WHO ARE YOU THEN??? IMPOSTER???? TRY AGAIN!!! </3"); }
+
+/* ===== HEART CHAOS ===== */
+function startHeartChaos() {
+  const hearts = document.querySelectorAll(".heart");
+  const taunt = document.getElementById("taunt");
+
+  hearts.forEach(h => moveHeart(h));
+
+  hearts.forEach(heart => {
+    heart.addEventListener("mouseover", () => {
+      if (!chaos) return;
+      moveHeart(heart);
+    });
+    heart.addEventListener("click", () => {
+      if (chaos) return;
+      showHeartText(heart.dataset.heart);
+    });
+  });
+
+  setTimeout(() => taunt.style.display = "block", 3000);
+  setTimeout(() => chaos = false, 10000);
+}
+
+function moveHeart(heart) {
+  heart.style.left = Math.random() * 70 + "%";
+  heart.style.top = Math.random() * 70 + "%";
+}
+
+function showHeartText(num) {
+  heartsClicked[num - 1] = true;
+  document.getElementById("screen5").classList.remove("active");
+  document.getElementById("heartText").classList.add("active");
+  document.getElementById("heartContent").innerText = heartTexts[num];
+
+  if (heartsClicked.every(v => v)) {
+    document.getElementById("heartBackButton").onclick = () => {
+      document.getElementById("heartText").classList.remove("active");
+      nextScreen(6);
+    };
+  } else {
+    document.getElementById("heartBackButton").onclick = backToHearts;
+  }
+}
+
+function backToHearts() {
+  document.getElementById("heartText").classList.remove("active");
+  document.getElementById("screen5").classList.add("active");
+}
+
+/* ===== PUZZLE SYSTEM ===== */
+let currentPuzzle = 1;
+const phrases = {
+  1: "SIT DOWN BE HUMBLE",
+  2: "IN OCTOBER GARY FOUND HIS STRAWBERRY GIRL"
+};
+const winMessages = {
+  1: "OKAYYYY FINE YOU SAVED MY HEART 😌💗",
+  2: "who hasnt come home yett sighghhh 😔🍓"
+};
+let guessed = [];
+let wrongCount = 0;
+const maxWrong = 6;
+
+function startPuzzle(puzzleNum) {
+  currentPuzzle = puzzleNum;
+  guessed = [];
+  wrongCount = 0;
+
+  document.getElementById("wrongCount").innerText = 0;
+  document.getElementById("puzzleMessage").innerText = "";
+
+  document.getElementById("puzzleTitle").innerText =
+    puzzleNum === 1 ? "FIRST PUZZLE 😈" : "SECOND PUZZLE 😈";
+
+  resetHeartVisual();
+  createKeyboard();
+  updateWord();
+
+  removeButton("restartPuzzle");
+  removeButton("continueBtn");
+}
+
+function createKeyboard() {
+  const keyboard = document.getElementById("keyboard");
+  keyboard.innerHTML = "";
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(l => {
+    const btn = document.createElement("button");
+    btn.innerText = l;
+    btn.onclick = () => handleGuess(l, btn);
+    keyboard.appendChild(btn);
+  });
+}
+
+function handleGuess(letter, btn) {
+  btn.disabled = true;
+  btn.style.textDecoration = "line-through";
+  btn.style.opacity = "0.6";
+
+  const phrase = phrases[currentPuzzle];
+  if (phrase.includes(letter)) guessed.push(letter);
+  else {
+    wrongCount++;
+    document.getElementById("wrongCount").innerText = wrongCount;
+    crackHeart();
+  }
+
+  updateWord();
+  if (wrongCount >= maxWrong) loseGame();
+}
+
+function updateWord() {
+  const phrase = phrases[currentPuzzle];
+  const display = phrase.split("").map(c => {
+    if (c === " ") return "&nbsp;&nbsp;";
+    return guessed.includes(c) ? c : "_";
+  }).join("&nbsp;");
+
+  document.getElementById("puzzleWord").innerHTML = display;
+
+  if (!display.includes("_")) winGame();
+}
+
+function crackHeart() {
+  const crack = document.getElementById("crackPath");
+  const left = document.getElementById("leftHalf");
+  const right = document.getElementById("rightHalf");
+
+  const progress = (wrongCount / maxWrong) * 200;
+  crack.style.strokeDashoffset = 200 - progress;
+
+  if (wrongCount >= 3 && wrongCount < 6) {
+    left.classList.add("splitLeft");
+    right.classList.add("splitRight");
+  }
+}
+
+function resetHeartVisual() {
+  const crack = document.getElementById("crackPath");
+  const left = document.getElementById("leftHalf");
+  const right = document.getElementById("rightHalf");
+
+  crack.style.strokeDashoffset = 200;
+
+  left.classList.remove("splitLeft", "fullBreakLeft", "rebuildAnim");
+  right.classList.remove("splitRight", "fullBreakRight", "rebuildAnim");
+
+  void left.offsetWidth;
+}
+
+function loseGame() {
+  const left = document.getElementById("leftHalf");
+  const right = document.getElementById("rightHalf");
+
+  left.classList.remove("splitLeft");
+  right.classList.remove("splitRight");
+
+  left.classList.add("fullBreakLeft");
+  right.classList.add("fullBreakRight");
+
+  document.getElementById("puzzleMessage").innerText =
+    "YOU BROKE ITTTT 😭💔";
+
+  document.querySelectorAll("#keyboard button")
+    .forEach(b => b.disabled = true);
+
+  showRestartButton();
+}
+
+function winGame() {
+  document.getElementById("puzzleMessage").innerText =
+    winMessages[currentPuzzle];
+
+  document.querySelectorAll("#keyboard button")
+    .forEach(b => b.disabled = true);
+
+  if (currentPuzzle === 1) showContinueButton();
+  else setTimeout(goToFinalScreen, 5000);
+}
+
+function showRestartButton() {
+  const btn = document.createElement("button");
+  btn.id = "restartPuzzle";
+  btn.innerText = "Fix My Heart 🥺";
+  btn.onclick = () => startPuzzle(currentPuzzle);
+  document.getElementById("screen7").appendChild(btn);
+}
+
+function showContinueButton() {
+  const btn = document.createElement("button");
+  btn.id = "continueBtn";
+  btn.innerText = "Continue 😈";
+  btn.onclick = () => startPuzzle(2);
+  document.getElementById("screen7").appendChild(btn);
+}
+
+function removeButton(id) {
+  const btn = document.getElementById(id);
+  if (btn) btn.remove();
+}
+
+function goToFinalScreen() {
+  document.getElementById("screen7").classList.remove("active");
+  document.getElementById("screen9").classList.add("active");
+
+  // fade out startSong
+  let sVolume = startSong.volume;
+  const fadeOut = setInterval(() => {
+    sVolume -= 0.05;
+    startSong.volume = Math.max(sVolume, 0);
+    if (sVolume <= 0) {
+      startSong.pause();
+      clearInterval(fadeOut);
+    }
+  }, 200);
+
+  const song = document.getElementById("endSong");
+  song.volume = 0;
+  song.play();
+
+  let v = 0;
+  const fade = setInterval(() => {
+    v += 0.05;
+    song.volume = Math.min(v, 0.5);
+    if (v >= 0.5) clearInterval(fade);
+  }, 300);
+}
+
+/* ===== INIT ===== */
+startPuzzle(1);
+</script>
+
+</body>
+</html>
